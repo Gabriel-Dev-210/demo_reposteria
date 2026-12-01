@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es-DO">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Catálogo de repostería y picaderas con armador de pedidos para WhatsApp."
+    />
+    <title>Catálogo y armador de pedidos</title>
+
+    <!-- Tailwind CSS compilado localmente (SPEC-007 R-A1b). Generado con:
+         npx @tailwindcss/cli -i ./src/css/input.css -o ./src/css/tailwind.css --minify
+         Para iterar en desarrollo puede reactivarse el Play CDN de Tailwind (solo dev). -->
+    <link rel="stylesheet" href="./src/css/tailwind.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="src/css/styles.css" />
+  </head>
+  <body>
+    <main>
+      <!-- SPEC-002 renderiza aquí los filtros por categoría. -->
+      <div id="filter-bar" class="sticky top-0 z-40"></div>
+
+      <!-- SPEC-002 renderiza aquí el grid; SPEC-001 usa este nodo para el error de carga. -->
+      <div id="catalog-grid"></div>
+    </main>
+
+    <!-- SPEC-004 llena la barra flotante y el drawer de resumen. -->
+    <div id="cart-bar" class="fixed bottom-0 left-0 z-50 hidden w-full"></div>
+    <div id="cart-drawer" class="hidden"></div>
+
+    <footer>
+      <!-- SPEC-005 asigna el href codificado a este enlace. -->
+      <a
+        id="whatsapp-cta"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Enviar pedido por WhatsApp</a
+      >
+      <!-- SPEC-006 conecta la utilidad de simulación rápida. -->
+      <button id="simulate-order" type="button" class="rounded-full border border-[var(--bg-secondary)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]">Simular pedido</button>
+    </footer>
+
+    <script type="module" src="src/js/app.js"></script>
+  </body>
+</html>

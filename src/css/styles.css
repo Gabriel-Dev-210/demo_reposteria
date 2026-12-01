@@ -1,0 +1,339 @@
+/* Tokens de diseño — especificación comercial v1.0, §4. */
+:root {
+  /* Fondos y superficies */
+  --bg-primary: #FAF5EE;
+  --bg-secondary: #F2E8D8;
+  --bg-card: #FFFDF9;
+
+  /* Tipografía e identidad */
+  --text-primary: #3B2314;
+  --text-secondary: #6E5546;
+
+  /* Acentos y conversión */
+  --accent-cta: #C84B31;
+  --accent-cta-hover: #A93B24;
+  --accent-gold: #D99B26;
+  --whatsapp-green: #25D366;
+}
+
+/* Tipografías: Playfair Display para títulos, Inter para UI y precios (SU-4). */
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: "Playfair Display", Georgia, serif;
+}
+
+/* Precios y totales: dígitos de ancho fijo para que no "bailen" al cambiar variante (R7). */
+.price,
+.total,
+.tabular-nums,
+[data-price],
+[data-total] {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* La barra flotante mide ~88px (SU-2): dejar espacio para no tapar el último producto (CA-6). */
+#catalog-grid {
+  padding-bottom: 120px;
+}
+
+/* Mensaje legible cuando falla la carga del catálogo (§6, caso "Fetch falla"). */
+.catalog-error {
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  text-align: center;
+}
+
+/* Fallback de la animación translate-y de la barra flotante (SPEC-004 R12). */
+#cart-bar {
+  transform: translateY(100%);
+  transition: transform 260ms ease-out;
+}
+#cart-bar.is-visible {
+  transform: translateY(0);
+}
+
+/* Pills de variantes: el estado activo depende solo de `aria-pressed` (SPEC-003 R5-R6). */
+.variant-pill {
+  border-radius: 9999px;
+  padding: 0.375rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.variant-pill[aria-pressed='true'] {
+  background-color: var(--accent-cta);
+  color: #fff;
+}
+
+/* El drawer se oculta con `hidden`; fallback si el CDN de Tailwind no aplica (SU-14). */
+#cart-drawer.hidden {
+  display: none;
+}
+
+/* Fallback de SPEC-002 CA-1: el Play CDN de Tailwind v4 no garantiza el orden
+   de las media queries arbitrarias frente a `sm:`; el selector por id (1,0,0)
+   fuerza 3 columnas solo por encima de 1024px sin afectar móvil/tablet. */
+@media (min-width: 1025px) {
+  #catalog-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Botón que abre el selector de sector (SPEC-010 R-M1). Se estila por id para
+   mantener el marcado exacto `<button id="map-picker-open" type="button">`. */
+#map-picker-open {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--accent-cta);
+  border-radius: 9999px;
+  background-color: transparent;
+  color: var(--accent-cta);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+#map-picker-open:hover,
+#map-picker-open:focus-visible {
+  background-color: var(--bg-secondary);
+}
+
+/* Modal del selector de sector: por encima del drawer (z-60) y con scroll
+   interno para que quepa en móvil. Sin clases Tailwind nuevas (SPEC-007). */
+#sector-map-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+#sector-map-modal[hidden] {
+  display: none;
+}
+.sector-map-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.45);
+}
+.sector-map-panel {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 42rem);
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: 1rem;
+  border-radius: 1rem;
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: 0 20px 45px rgba(59, 35, 20, 0.25);
+}
+.sector-map-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.sector-map-search-row {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+#sector-map-query {
+  flex: 1 1 auto;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--bg-secondary);
+  border-radius: 0.75rem;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.875rem;
+}
+#sector-map-modal button {
+  font-family: inherit;
+  cursor: pointer;
+}
+.sector-map-search-wrap {
+  flex: 0 0 auto;
+}
+#sector-map-search {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--accent-cta);
+  border-radius: 0.75rem;
+  background-color: var(--accent-cta);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+/* El envoltorio sigue recibiendo el clic para poder avisar del cooldown. */
+#sector-map-search:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+/* SPEC-011: «Usar mi ubicación» comparte fila con «Buscar» y es hermano del
+   envoltorio del cooldown, así que su clic nunca dispara una búsqueda. */
+#sector-map-search,
+#sector-map-geolocate {
+  min-height: 44px;
+}
+#sector-map-geolocate {
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--accent-cta);
+  border-radius: 0.75rem;
+  background-color: transparent;
+  color: var(--accent-cta);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#sector-map-geolocate:hover {
+  background-color: var(--bg-secondary);
+}
+#sector-map-geolocate:focus-visible,
+#sector-map-search:focus-visible {
+  outline: 2px solid var(--accent-cta);
+  outline-offset: 2px;
+  background-color: var(--bg-secondary);
+}
+#sector-map-geolocate:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.sector-map-notice {
+  margin: 0.5rem 0;
+  color: var(--accent-cta);
+  font-size: 0.8125rem;
+}
+.sector-map-notice:empty {
+  margin: 0;
+}
+.sector-map-results {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  max-height: 9rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.sector-map-result {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--bg-secondary);
+  border-radius: 0.5rem;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  text-align: left;
+}
+.sector-map-result:hover,
+.sector-map-result:focus-visible {
+  border-color: var(--accent-cta);
+}
+#sector-map {
+  width: 100%;
+  height: 320px;
+  min-height: 300px;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background-color: var(--bg-secondary);
+}
+.sector-map-privacy {
+  margin: 0.5rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+.sector-map-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--bg-secondary);
+}
+.sector-map-attribution {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+.sector-map-attribution a {
+  color: var(--text-secondary);
+  text-decoration: underline;
+}
+#sector-map-cancel {
+  padding: 0.375rem 1rem;
+  border: 1px solid var(--text-secondary);
+  border-radius: 9999px;
+  background-color: transparent;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.sector-map-drawer-notice {
+  margin: 0.5rem 0 0;
+  color: var(--accent-cta);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 480px) {
+  #sector-map-modal {
+    align-items: flex-end;
+    padding: 0.5rem;
+  }
+  .sector-map-panel {
+    max-height: calc(100dvh - 1rem);
+    padding: 0.75rem;
+    border-radius: 0.75rem;
+  }
+  .sector-map-search-row {
+    flex-wrap: wrap;
+  }
+  #sector-map-query {
+    flex-basis: 100%;
+  }
+  /* A 390 px el campo ocupa una línea y «Buscar» / «Usar mi ubicación» se
+     reparten la siguiente, sin solaparse y con ambos a 44 px de alto. */
+  .sector-map-search-wrap,
+  #sector-map-geolocate {
+    flex: 1 1 0;
+    width: auto;
+  }
+  #sector-map-search {
+    width: 100%;
+  }
+  #sector-map {
+    height: 280px;
+    min-height: 260px;
+  }
+}

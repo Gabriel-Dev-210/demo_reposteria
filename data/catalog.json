@@ -1,0 +1,79 @@
+{
+  "business": {
+    "name": "Miga & Suspiro RD",
+    "tagline": "Repostería artesanal y picaderas listas para tu fiesta",
+    "location": "Arroyo Hondo / Naco, Santo Domingo",
+    "whatsappPhone": "18095550199",
+    "currency": "RD$"
+  },
+  "categories": ["Todos", "Picaderas", "Bizcochos", "Postres"],
+  "products": [
+    {
+      "id": "prod-01",
+      "name": "Bandeja Mixta de Picaderas",
+      "category": "Picaderas",
+      "badge": "Más pedido",
+      "description": "Surtido recién hecho de quipes de res, pastelitos de pollo y queso, y croquetas cremosas.",
+      "image": "./assets/images/bandeja-mixta-picaderas.jpg",      "variants": [
+        { "id": "v-01-15", "label": "15 unidades", "price": 1350 },
+        { "id": "v-01-30", "label": "30 unidades", "price": 2450 },
+        { "id": "v-01-60", "label": "60 unidades", "price": 4600 }
+      ]
+    },
+    {
+      "id": "prod-02",
+      "name": "Bizcocho Dominicano Clásico",
+      "category": "Bizcochos",
+      "badge": "Especialidad",
+      "description": "Masa esponjosa tradicional con relleno de mermelada de piña o dulce de leche y suspiro italiano.",
+      "image": "./assets/images/bizcocho-dominicano-clasico.jpg",      "variants": [
+        { "id": "v-02-8", "label": "8\" (12-15 porc.)", "price": 2200 },
+        { "id": "v-02-10", "label": "10\" (22-25 porc.)", "price": 3400 }
+      ]
+    },
+    {
+      "id": "prod-03",
+      "name": "Caja de Brownies Melcochudos",
+      "category": "Postres",
+      "badge": null,
+      "description": "Chocolate semiamargo intenso con centro húmedo, topping de Nutella y trozos de nuez.",
+      "image": "./assets/images/brownies-melcochudos.jpg",      "variants": [
+        { "id": "v-03-6", "label": "Caja de 6", "price": 950 },
+        { "id": "v-03-12", "label": "Caja de 12", "price": 1800 }
+      ]
+    },
+    {
+      "id": "prod-04",
+      "name": "Tequeños y Dedos de Queso",
+      "category": "Picaderas",
+      "badge": "Para eventos",
+      "description": "Crujientes por fuera y rellenos de queso blanco semiduro. Disponibles listos para servir.",
+      "image": "./assets/images/tequenos-dedos-queso.jpg",      "variants": [
+        { "id": "v-04-20", "label": "20 unidades", "price": 1500 },
+        { "id": "v-04-40", "label": "40 unidades", "price": 2800 }
+      ]
+    },
+    {
+      "id": "prod-05",
+      "name": "Tres Leches Artesanal",
+      "category": "Postres",
+      "badge": null,
+      "description": "Bizcocho bañado en mezcla de tres leches con toque de canela y crema batida ligera.",
+      "image": "./assets/images/tres-leches-artesanal.jpg",      "variants": [
+        { "id": "v-05-med", "label": "Mediano (8 porc.)", "price": 1450 },
+        { "id": "v-05-fam", "label": "Familiar (16 porc.)", "price": 2650 }
+      ]
+    },
+    {
+      "id": "prod-06",
+      "name": "Cupcakes de Cumpleaños",
+      "category": "Bizcochos",
+      "badge": null,
+      "description": "Vainilla o chocolate con buttercream suave y decoración festiva personalizable.",
+      "image": "./assets/images/cupcakes-cumpleanos.jpg",      "variants": [
+        { "id": "v-06-6", "label": "Caja de 6", "price": 1100 },
+        { "id": "v-06-12", "label": "Caja de 12", "price": 2050 }
+      ]
+    }
+  ]
+}
