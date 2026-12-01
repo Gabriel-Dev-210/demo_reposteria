@@ -35,7 +35,7 @@ const GEO_TIMEOUT =
 const GEO_UNAVAILABLE =
   'No se pudo obtener la ubicación. Puedes escribir el sector a mano; el mapa mantiene el centro inicial.';
 const MSG_GEO_PRIVACY =
-  'Tu ubicación se usa solo en este mapa: se guarda en la nota del pedido y se envía en el mensaje de WhatsApp. No rellena el sector automáticamente.';
+  'Tu ubicación se usa solo en este mapa: no se guarda ni se envía. No rellena el sector automáticamente.';
 
 const DIALOG_TITLE = 'Elegir sector de entrega en el mapa';
 const LEAFLET_CSS_URL = './assets/vendor/leaflet/leaflet.css';
@@ -363,10 +363,6 @@ function onGeoSuccess(position, currentSession) {
 
   setNotice('');
   if (map) map.setView([latitude, longitude], GEO_ZOOM);
-// SU-11-1: Guardar ubicacion en el carrito para el WhatsApp message
-if (typeof cartApi?.setNote === "function") {
-  cartApi.setNote("Ubicaci�n: " + latitude.toFixed(4) + ", " + longitude.toFixed(4));
-}
 }
 
 function onGeoError(error, currentSession) {
