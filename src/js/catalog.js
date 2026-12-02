@@ -6,7 +6,6 @@
 import * as cart from './cart.js';
 import { createProductCard, disposeProductCard } from './product-card.js';
 import { formatRD } from './utils.js';
-import { openSectorPicker } from './sector-map.js';
 
 const GRID_CLASSES =
   'grid grid-cols-1 sm:grid-cols-2 min-[1025px]:grid-cols-3 mx-auto max-w-[1200px] gap-4 px-4 pt-6 md:gap-6';
@@ -95,6 +94,19 @@ export function renderFilterBar(categories, activeCategory, onSelect) {
 }
 
 /**
+ * Escribe el contador de la cabecera del catálogo (SPEC-012 R-C1…R-C4).
+ * Sin `#catalog-count` no lanza y no hace nada (R-C2). Nunca interpola datos
+ * del catálogo: solo el número de productos visibles.
+ * @param {number} count Productos visibles con el filtro activo.
+ */
+function writeCatalogCount(count) {
+  const counter = document.getElementById('catalog-count');
+  if (!counter) return;
+  const safeCount = Number.isFinite(count) ? count : 0;
+  counter.textContent = `${safeCount} ${safeCount === 1 ? 'producto' : 'productos'}`;
+}
+
+/**
  * Vuelca el grid respetando el orden del JSON (R11) y libera las suscripciones
  * de las tarjetas anteriores antes de reemplazarlas.
  */
@@ -102,6 +114,9 @@ export function renderCatalog(products, activeFilter, cartApi) {
   state.products = Array.isArray(products) ? products.slice() : [];
   state.cart = cartApi;
   state.activeCategory = activeFilter ?? state.categories[0] ?? null;
+
+  const visible = state.products.filter(matchesActiveFilter);
+  writeCatalogCount(visible.length);
 
   const grid = document.getElementById('catalog-grid');
   if (!grid) return;
@@ -111,7 +126,6 @@ export function renderCatalog(products, activeFilter, cartApi) {
     disposeProductCard(child);
   }
 
-  const visible = state.products.filter(matchesActiveFilter);
   if (visible.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'catalog-error mx-auto';
@@ -303,25 +317,15 @@ function buildCartDrawer() {
   const label = document.createElement('label');
   label.className = 'block text-sm font-semibold text-[var(--text-primary)]';
   label.setAttribute('for', 'cart-note');
-  label.textContent = 'Sector de entrega o nota del pedido';
+  label.textContent = 'Nota del pedido';
   const noteInput = document.createElement('input');
   noteInput.id = 'cart-note';
   noteInput.type = 'text';
   noteInput.maxLength = 200;
-  noteInput.placeholder = 'Ej. Naco';
+  noteInput.placeholder = 'Ej. sin azúcar, dedicatoria…';
   noteInput.className =
     'mt-2 w-full rounded-xl border border-[var(--bg-secondary)] bg-[var(--bg-primary)] px-3 py-2 text-sm text-[var(--text-primary)]';
   noteInput.addEventListener('input', () => cart.setNote(noteInput.value));
-
-  // SPEC-010 R-M1: mismo footer que #cart-note, antes del checkout. El selector
-  // solo escribe a través de cart.setNote; aquí no se toca el input ni su listener.
-  const mapButton = document.createElement('button');
-  mapButton.id = 'map-picker-open';
-  mapButton.type = 'button';
-  mapButton.textContent = 'Elegir en el mapa';
-  mapButton.addEventListener('click', () => {
-    openSectorPicker({ cart: state.cart ?? cart, trigger: mapButton });
-  });
 
   const checkout = createButton(
     'Enviar pedido por WhatsApp',
@@ -329,7 +333,7 @@ function buildCartDrawer() {
     runCheckout,
   );
   checkout.setAttribute('data-checkout', '');
-  footer.append(label, noteInput, mapButton, checkout);
+  footer.append(label, noteInput, checkout);
 
   panel.append(header, list, empty, footer);
   host.replaceChildren(backdrop, panel);

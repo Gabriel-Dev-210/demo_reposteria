@@ -12,6 +12,7 @@ import {
   setFilter,
 } from './catalog.js';
 import { buildWhatsAppMessage, openWhatsApp } from './whatsapp.js';
+import { hydrateHero } from './hero.js';
 import { setCurrencyPrefix, isPositiveInteger, isValidPhone } from './utils.js';
 
 const CATALOG_URL = 'data/catalog.json';
@@ -90,6 +91,11 @@ function hasRequiredShape(value) {
 
 /** Inserta el mensaje de error con APIs del DOM, nunca con `innerHTML`. */
 function showLoadError() {
+  // SPEC-012 CA-04: sin catálogo válido el hero queda en `empty` (sin banda ni
+  // `h1` vacío reservando espacio). `hydrateHero({})` es el caso ya definido
+  // por R-H3 para catálogos inválidos.
+  hydrateHero({});
+
   const container = document.getElementById('catalog-grid');
   if (!container) return;
 
@@ -179,6 +185,10 @@ export function setupDemoButton(catalog, cartApi) {
 /** Cablea los módulos de UI una vez que el catálogo está validado. */
 function handleCatalogReady(event) {
   const data = event.detail;
+
+  // SPEC-012: el hero se hidrata antes de filtros y grid.
+  hydrateHero(data.business);
+
   cart.restoreCart(data, catalogVersion(data));
 
   const categories = Array.isArray(data.categories) ? data.categories : [];

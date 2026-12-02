@@ -14,16 +14,37 @@
   --accent-cta-hover: #A93B24;
   --accent-gold: #D99B26;
   --whatsapp-green: #25D366;
+
+  /* SPEC-012 — tokens de la capa visual artesanal. */
+  --whatsapp-green-deep: #0B6B3A; /* 6.61:1 con texto blanco (AA). */
+  --surface-line: rgba(59, 35, 20, 0.08);
+  --shadow-card: 0 1px 2px rgba(59, 35, 20, 0.05), 0 10px 24px rgba(59, 35, 20, 0.06);
+  --shadow-card-hover: 0 2px 4px rgba(59, 35, 20, 0.06), 0 18px 36px rgba(59, 35, 20, 0.12);
+  --shadow-bar: 0 -10px 30px rgba(59, 35, 20, 0.14);
+  --radius-card: 1rem;
+  --radius-panel: 1.25rem;
+  --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
+  --tap-min: 44px;
+  --hero-wash: linear-gradient(180deg, #F6EDDF 0%, var(--bg-primary) 78%);
 }
 
 /* Tipografías: Playfair Display para títulos, Inter para UI y precios (SU-4). */
 body {
+  display: flex;
+  flex-direction: column;
   margin: 0;
   min-height: 100vh;
   background-color: var(--bg-primary);
   color: var(--text-primary);
   font-family: "Inter", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+/* R-V8: `main` absorbe el alto sobrante para que el footer no suba al cargar. */
+main {
+  flex: 1 0 auto;
 }
 
 h1,
@@ -48,28 +69,47 @@ h3,
   padding-bottom: 120px;
 }
 
-/* Mensaje legible cuando falla la carga del catálogo (§6, caso "Fetch falla"). */
+/* SPEC-013 §5.5: compactación moderada del grid. Se aplica por id para ganar a
+   `pt-6` y `md:gap-6` del marcado sin añadir utilidades Tailwind (R-C6) y sin
+   tocar el `padding-bottom` de arriba (SPEC-004/009). */
+#catalog-grid {
+  padding-top: 1rem;
+  gap: 1rem;
+}
+
+/* Mensaje legible cuando falla la carga del catálogo (§6, caso "Fetch falla").
+   SPEC-012 R-V17: mismo estilo de tarjeta centrada para error y categoría vacía. */
 .catalog-error {
+  grid-column: 1 / -1;
   max-width: 40rem;
   margin: 2rem auto;
-  padding: 1rem 1.25rem;
-  border-radius: 12px;
-  background-color: var(--bg-secondary);
+  padding: 2rem 1.25rem;
+  border: 1px dashed var(--surface-line);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-card);
   color: var(--text-primary);
   text-align: center;
 }
 
-/* Fallback de la animación translate-y de la barra flotante (SPEC-004 R12). */
+/* Fallback de la animación translate-y de la barra flotante (SPEC-004 R12).
+   SPEC-012 R-V11: la sombra pasa al panel interno para respetar su radio. */
 #cart-bar {
   transform: translateY(100%);
   transition: transform 260ms ease-out;
+  box-shadow: none;
 }
 #cart-bar.is-visible {
   transform: translateY(0);
 }
 
-/* Pills de variantes: el estado activo depende solo de `aria-pressed` (SPEC-003 R5-R6). */
+/* Pills de variantes: el estado activo depende solo de `aria-pressed` (SPEC-003 R5-R6).
+   SPEC-012 R-V10: borde reservado y área táctil mínima de 44 px. */
 .variant-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min);
+  border: 1px solid transparent;
   border-radius: 9999px;
   padding: 0.375rem 0.875rem;
   font-size: 0.875rem;
@@ -77,11 +117,15 @@ h3,
   line-height: 1.25rem;
   background-color: var(--bg-secondary);
   color: var(--text-primary);
-  transition: background-color 150ms ease, color 150ms ease;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-soft),
+    color var(--duration-fast) var(--ease-soft), border-color var(--duration-fast) var(--ease-soft);
 }
 .variant-pill[aria-pressed='true'] {
   background-color: var(--accent-cta);
   color: #fff;
+  border-color: var(--accent-cta);
+  font-weight: 600;
 }
 
 /* El drawer se oculta con `hidden`; fallback si el CDN de Tailwind no aplica (SU-14). */
@@ -98,242 +142,434 @@ h3,
   }
 }
 
-/* Botón que abre el selector de sector (SPEC-010 R-M1). Se estila por id para
-   mantener el marcado exacto `<button id="map-picker-open" type="button">`. */
-#map-picker-open {
-  display: block;
-  width: 100%;
-  margin-top: 0.5rem;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--accent-cta);
-  border-radius: 9999px;
-  background-color: transparent;
-  color: var(--accent-cta);
-  font-family: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-#map-picker-open:hover,
-#map-picker-open:focus-visible {
-  background-color: var(--bg-secondary);
+/* ==========================================================================
+   SPEC-012 — Rediseño visual artesanal
+   Toda la estética nueva vive en este archivo; sin utilidades Tailwind nuevas
+   (R-V6) y sin colores en línea en el marcado. SPEC-013 ajusta los espaciados
+   verticales (§5.5) y retira el CSS del antiguo selector de sector.
+   ========================================================================== */
+
+/* ------------------------------------------------------------ 1. Hero (R-V9) */
+
+.brand-hero {
+  min-height: 15rem;
+  padding: 1.75rem 1rem 1.5rem;
+  border-bottom: 1px solid var(--surface-line);
+  background-color: var(--bg-primary);
+  background-image: radial-gradient(
+      ellipse at 50% 0%,
+      rgba(217, 155, 38, 0.12) 0%,
+      rgba(217, 155, 38, 0) 62%
+    ),
+    var(--hero-wash);
+  text-align: center;
 }
 
-/* Modal del selector de sector: por encima del drawer (z-60) y con scroll
-   interno para que quepa en móvil. Sin clases Tailwind nuevas (SPEC-007). */
-#sector-map-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 70;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  font-family: "Inter", system-ui, -apple-system, sans-serif;
+/* SU-12-7 / R-V16: `pending` reserva el espacio (sin CLS) y retira el subárbol
+   del árbol de accesibilidad, de modo que nunca se anuncia un `h1` vacío. */
+.brand-hero[data-state='pending'] {
+  visibility: hidden;
 }
-#sector-map-modal[hidden] {
+
+.brand-hero[data-state='empty'] {
   display: none;
 }
-.sector-map-backdrop {
-  position: absolute;
-  inset: 0;
-  background-color: rgba(0, 0, 0, 0.45);
+
+.brand-hero[data-state='ready'] {
+  visibility: visible;
+  animation: hero-in var(--duration-base) var(--ease-soft) both;
 }
-.sector-map-panel {
-  position: relative;
-  box-sizing: border-box;
-  width: min(100%, 42rem);
-  max-height: calc(100vh - 2rem);
-  max-height: calc(100dvh - 2rem);
-  overflow-y: auto;
-  padding: 1rem;
-  border-radius: 1rem;
-  background-color: var(--bg-card);
-  color: var(--text-primary);
-  box-shadow: 0 20px 45px rgba(59, 35, 20, 0.25);
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-.sector-map-title {
-  margin: 0 0 0.75rem;
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-.sector-map-search-row {
-  display: flex;
-  align-items: stretch;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-#sector-map-query {
-  flex: 1 1 auto;
-  min-width: 0;
-  box-sizing: border-box;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--bg-secondary);
-  border-radius: 0.75rem;
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 0.875rem;
-}
-#sector-map-modal button {
-  font-family: inherit;
-  cursor: pointer;
-}
-.sector-map-search-wrap {
-  flex: 0 0 auto;
-}
-#sector-map-search {
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--accent-cta);
-  border-radius: 0.75rem;
-  background-color: var(--accent-cta);
-  color: #fff;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-/* El envoltorio sigue recibiendo el clic para poder avisar del cooldown. */
-#sector-map-search:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  pointer-events: none;
-}
-/* SPEC-011: «Usar mi ubicación» comparte fila con «Buscar» y es hermano del
-   envoltorio del cooldown, así que su clic nunca dispara una búsqueda. */
-#sector-map-search,
-#sector-map-geolocate {
-  min-height: 44px;
-}
-#sector-map-geolocate {
-  padding: 0.5rem 0.875rem;
-  border: 1px solid var(--accent-cta);
-  border-radius: 0.75rem;
-  background-color: transparent;
-  color: var(--accent-cta);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-#sector-map-geolocate:hover {
-  background-color: var(--bg-secondary);
-}
-#sector-map-geolocate:focus-visible,
-#sector-map-search:focus-visible {
-  outline: 2px solid var(--accent-cta);
-  outline-offset: 2px;
-  background-color: var(--bg-secondary);
-}
-#sector-map-geolocate:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-.sector-map-notice {
-  margin: 0.5rem 0;
-  color: var(--accent-cta);
-  font-size: 0.8125rem;
-}
-.sector-map-notice:empty {
-  margin: 0;
-}
-.sector-map-results {
+
+.brand-hero__inner {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
-  max-height: 9rem;
-  margin: 0 0 0.5rem;
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 48rem;
+  margin: 0 auto;
 }
-.sector-map-result {
+
+.brand-hero__rule {
   display: block;
-  width: 100%;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--bg-secondary);
-  border-radius: 0.5rem;
-  background-color: var(--bg-primary);
+  width: 52px;
+  height: 2px;
+  border-radius: 9999px;
+  background-color: var(--accent-gold);
+}
+
+/* Sin `display` de autor: el atributo `hidden` debe seguir ocultando el campo
+   (MDN — hidden attribute). El guardia explícito está más abajo. */
+.brand-hero__title {
+  margin: 0;
   color: var(--text-primary);
-  font-size: 0.875rem;
-  text-align: left;
+  font-size: clamp(2rem, 7vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
-.sector-map-result:hover,
-.sector-map-result:focus-visible {
-  border-color: var(--accent-cta);
-}
-#sector-map {
-  width: 100%;
-  height: 320px;
-  min-height: 300px;
-  border-radius: 0.75rem;
-  overflow: hidden;
-  background-color: var(--bg-secondary);
-}
-.sector-map-privacy {
-  margin: 0.5rem 0 0;
+
+.brand-hero__tagline {
+  margin: 0;
+  max-width: 34rem;
   color: var(--text-secondary);
-  font-size: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  text-wrap: pretty;
 }
-.sector-map-footer {
+
+.brand-hero__location {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-wrap: pretty;
+}
+
+.brand-hero__location::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 0.5rem;
+  background-color: var(--accent-gold);
+  transform: rotate(45deg) translateY(-1px);
+  vertical-align: middle;
+}
+
+/* SPEC-013 §5.3: enlace de texto a Google Maps. Objetivo táctil de 28 px
+   (WCAG 2.2 SC 2.5.8); el color se hereda de `.brand-hero__location` para
+   conservar el contraste ya verificado (CA-24). */
+.brand-hero__location-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+.brand-hero__location-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* El `display` de autor vencería al `[hidden]` del navegador: guardia explícita. */
+.brand-hero__location-link[hidden] {
+  display: none;
+}
+
+/* Guardia de `hidden`: ningún campo puede ocupar espacio cuando no hay copy. */
+.brand-hero__title[hidden],
+.brand-hero__tagline[hidden],
+.brand-hero__location[hidden] {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .brand-hero {
+    padding: 2rem 1.5rem 1.75rem;
+  }
+  .brand-hero__tagline {
+    font-size: 1.125rem;
+  }
+}
+
+/* ------------------------------------------- 2. Cabecera de catálogo (R-C1..R-C5) */
+
+.catalog-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 0.25rem;
+}
+
+.catalog-head__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.catalog-head__count {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* R-C3: sin datos (error de carga) el contador no se pinta ni ocupa espacio. */
+.catalog-head__count:empty {
+  display: none;
+}
+
+/* -------------------------------------------------- 3. Filtros (CA-11) */
+
+#filter-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-soft),
+    color var(--duration-fast) var(--ease-soft);
+}
+
+/* SPEC-013 §5.4: centrado del bloque de filtros. Se conservan `display: flex`,
+   `flex-wrap: wrap` y `gap: 0.5rem` del marcado; el padding vertical baja de
+   0.75rem a 0.5rem sin tocar `padding-inline` ni el `sticky`. */
+#filter-bar > nav {
+  justify-content: center;
+  padding-block: 0.5rem;
+}
+
+/* -------------------------------------------------- 4. Tarjetas (R-V10) */
+
+.product-card {
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow var(--duration-base) var(--ease-soft),
+    transform var(--duration-base) var(--ease-soft);
+}
+
+.product-card__media {
+  /* Reserva la relación 4:3 (sin CLS) y recorta el zoom de la imagen. */
+  overflow: hidden;
+}
+
+.product-card__image {
+  transition: transform var(--duration-base) var(--ease-soft);
+}
+
+@media (hover: hover) {
+  .product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card-hover);
+  }
+  .product-card:hover .product-card__image {
+    transform: scale(1.04);
+  }
+}
+
+/* Paridad de teclado: misma elevación al enfocar un control de la tarjeta. */
+.product-card:focus-within {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Badge: dorado con texto principal (6.03:1), ya no blanco sobre dorado. */
+.product-card__badge {
+  background-color: var(--accent-gold);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.product-card__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min);
+  cursor: pointer;
+}
+
+/* SPEC-013 §5.5: compactación del cuerpo de la tarjeta. Se gana a `p-4` y
+   `gap-3` del marcado con la clase gancho, sin reordenar nodos ni utilidades. */
+.product-card .product-card__body {
+  padding: 0.875rem;
+  gap: 0.5rem;
+}
+
+/* -------------------------------------------------- 5. Barra y CTA (R-V11) */
+
+#cart-bar > div {
+  border-top: 1px solid var(--surface-line);
+  box-shadow: var(--shadow-bar);
+}
+
+#cart-bar button {
+  min-height: var(--tap-min);
+  cursor: pointer;
+}
+
+#cart-bar [data-cart-count] {
+  background-color: var(--accent-gold);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* SU-12-4: verde profundo #0B6B3A con texto blanco (6.61:1). */
+[data-checkout] {
+  background-color: var(--whatsapp-green-deep);
+  color: #fff;
+}
+
+[data-checkout]:hover {
+  background-color: #095a31;
+}
+
+[data-checkout]:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (min-width: 640px) {
+  #cart-bar > div {
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  }
+}
+
+/* ------------------------------------------------------ 6. Drawer (R-V13) */
+
+.drawer-panel {
+  border-left: 1px solid var(--surface-line);
+  animation: drawer-in var(--duration-base) var(--ease-soft) both;
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* D6: los steppers eran 32×32; 44×44 cumple el objetivo táctil de CA-17. */
+#cart-drawer button {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  cursor: pointer;
+}
+
+/* 16 px evita el zoom automático de iOS al enfocar el campo. */
+#cart-drawer input {
+  font-size: 16px;
+}
+
+#cart-drawer [data-cart-empty] {
+  padding: 2.5rem 1.25rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .drawer-panel {
+    border-radius: var(--radius-panel) 0 0 var(--radius-panel);
+  }
+}
+
+/* ------------------------------------------------------ 7. Footer (R-V12) */
+
+.site-footer {
+  background-color: var(--bg-secondary);
+  border-top: 1px solid var(--surface-line);
+  /* 7.5rem reserva el alto de la barra flotante para que #simulate-order
+     quede siempre visible y clicable (CA-22). SPEC-013 §5.5 reduce el resto. */
+  padding: 1.75rem 1rem 7.5rem;
+  text-align: center;
+}
+
+.site-footer__inner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--bg-secondary);
-}
-.sector-map-attribution {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 0.75rem;
-}
-.sector-map-attribution a {
-  color: var(--text-secondary);
-  text-decoration: underline;
-}
-#sector-map-cancel {
-  padding: 0.375rem 1rem;
-  border: 1px solid var(--text-secondary);
-  border-radius: 9999px;
-  background-color: transparent;
-  color: var(--text-primary);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-.sector-map-drawer-notice {
-  margin: 0.5rem 0 0;
-  color: var(--accent-cta);
-  font-size: 0.75rem;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
-@media (max-width: 480px) {
-  #sector-map-modal {
-    align-items: flex-end;
-    padding: 0.5rem;
+.site-footer__note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+#simulate-order {
+  min-height: var(--tap-min);
+}
+
+/* SU-12-3: blanco programático de openWhatsApp, oculto visualmente. Nunca
+   `display: none`: el `click()` programático debe seguir funcionando. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ----------------------------------------------- 8. Foco visible (R-V14) */
+
+:where(a, button, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-cta);
+  outline-offset: 2px;
+}
+
+/* Sobre fondo terracota el foco se dibuja en el color de texto principal para
+   mantener el contraste del indicador. */
+#filter-bar button[aria-pressed='true']:focus-visible,
+.variant-pill[aria-pressed='true']:focus-visible,
+.product-card__action:focus-visible {
+  outline-color: var(--text-primary);
+}
+
+/* ------------------------------------------ 9. Movimiento reducido (R-V15) */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-  .sector-map-panel {
-    max-height: calc(100dvh - 1rem);
-    padding: 0.75rem;
-    border-radius: 0.75rem;
+
+  .brand-hero[data-state='ready'],
+  .product-card,
+  .product-card:hover,
+  .product-card:focus-within,
+  .product-card__image,
+  .product-card:hover .product-card__image,
+  .variant-pill,
+  .drawer-panel {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
   }
-  .sector-map-search-row {
-    flex-wrap: wrap;
+
+  /* La barra conserva su translateY funcional (oculta/visible); solo pierde
+     la transición. */
+  #cart-bar {
+    transition: none !important;
   }
-  #sector-map-query {
-    flex-basis: 100%;
-  }
-  /* A 390 px el campo ocupa una línea y «Buscar» / «Usar mi ubicación» se
-     reparten la siguiente, sin solaparse y con ambos a 44 px de alto. */
-  .sector-map-search-wrap,
-  #sector-map-geolocate {
-    flex: 1 1 0;
-    width: auto;
-  }
-  #sector-map-search {
-    width: 100%;
-  }
-  #sector-map {
-    height: 280px;
-    min-height: 260px;
+
+  .brand-hero[data-state='ready'] {
+    opacity: 1;
+    visibility: visible;
   }
 }

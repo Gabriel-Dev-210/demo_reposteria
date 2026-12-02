@@ -50,7 +50,9 @@ export function buildWhatsAppMessage(catalog, cart) {
       ? cart.getTotals(catalog)
       : { totalItems: 0, totalAmount: 0 };
   const rawNote = typeof cart?.getNote === 'function' ? cart.getNote() : '';
-  const note = typeof rawNote === 'string' ? rawNote : '';
+  // R-W3: solo se normaliza una cadena real; cualquier otro tipo se trata como vacío.
+  const note =
+    typeof rawNote === 'string' ? rawNote.replace(/\r\n?/g, '\n').trim() : '';
 
   const itemLines = [];
   for (const line of Array.isArray(lines) ? lines : []) {
@@ -91,7 +93,10 @@ export function buildWhatsAppMessage(catalog, cart) {
   parts.push(...itemLines);
   parts.push('');
   parts.push(`*Total estimado: ${formatRD(totals.totalAmount)}*`);
-  parts.push(`Sector de entrega: ${note || '[Escribir sector]'}`);
+  // R-W4/R-W5: la nota es la última línea, solo si aporta texto.
+  if (note !== '') {
+    parts.push(`Nota: ${note}`);
+  }
 
   return parts.join('\n');
 }

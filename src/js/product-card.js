@@ -71,13 +71,14 @@ export function createProductCard(product, cart, actions = {}) {
   const article = document.createElement('article');
   article.setAttribute('data-product-id', typeof product.id === 'string' ? product.id : '');
   article.className =
-    'flex flex-col overflow-hidden rounded-2xl bg-[var(--bg-card)] shadow-[0_4px_20px_rgba(59,35,20,0.08)]';
+    'product-card flex flex-col overflow-hidden rounded-2xl bg-[var(--bg-card)] shadow-[0_4px_20px_rgba(59,35,20,0.08)]';
 
   // Imagen 4:3, carga diferida y badge opcional (R1, R2, R3).
   const media = document.createElement('div');
-  media.className = 'relative aspect-[4/3] overflow-hidden bg-[var(--bg-secondary)]';
+  media.className =
+    'product-card__media relative aspect-[4/3] overflow-hidden bg-[var(--bg-secondary)]';
   const image = document.createElement('img');
-  image.className = 'h-full w-full object-cover';
+  image.className = 'product-card__image h-full w-full object-cover';
   image.setAttribute('loading', 'lazy');
   image.setAttribute('alt', productName);
   if (isSafeImage(product.image)) {
@@ -90,14 +91,14 @@ export function createProductCard(product, cart, actions = {}) {
   if (typeof product.badge === 'string' && product.badge !== '') {
     const badge = document.createElement('span');
     badge.className =
-      'absolute left-3 top-3 rounded-full bg-[var(--accent-gold)] px-3 py-1 text-xs font-semibold text-white shadow';
+      'product-card__badge absolute left-3 top-3 rounded-full bg-[var(--accent-gold)] px-3 py-1 text-xs font-semibold text-white shadow';
     badge.textContent = product.badge;
     media.appendChild(badge);
   }
   article.appendChild(media);
 
   const body = document.createElement('div');
-  body.className = 'flex flex-1 flex-col gap-3 p-4';
+  body.className = 'product-card__body flex flex-1 flex-col gap-3 p-4';
 
   const title = document.createElement('h3');
   title.className = 'font-display text-lg font-bold leading-tight text-[var(--text-primary)]';
@@ -191,7 +192,7 @@ export function createProductCard(product, cart, actions = {}) {
   }
 
   function actionClass() {
-    return 'rounded-full bg-[var(--accent-cta)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-cta-hover)]';
+    return 'product-card__action rounded-full bg-[var(--accent-cta)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-cta-hover)]';
   }
 
   renderPrice();
