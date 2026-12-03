@@ -119,7 +119,7 @@ Todo el contenido de negocio está en `data/catalog.json`. No hace falta tocar J
   "name": "Miga & Suspiro RD",
   "tagline": "Repostería artesanal y picaderas listas para tu fiesta",
   "location": "Arroyo Hondo / Naco, Santo Domingo",
-  "whatsappPhone": "18095550199",
+  "whatsappPhone": "18299890970",
   "currency": "RD$"
 }
 ```
